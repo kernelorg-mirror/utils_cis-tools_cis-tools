@@ -25,7 +25,7 @@ parser: lex_cis.o yacc_cis.c
 
 clean:
 	rm -f core core.* *.o *.s *.a *~ .depend .depfiles/*.d
-	rm -f $(TOOLS)
+	rm -f $(TOOLS) lex_cis.c yacc_cis.c yacc_cis.h
 
 install: $(TOOLS)
 	@mkdir -p $(PREFIX)/sbin
