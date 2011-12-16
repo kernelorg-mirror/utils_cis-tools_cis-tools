@@ -980,13 +980,13 @@ int main(int argc, char *argv[])
     for (first = 1; ; first = 0) {
 	if (get_tuple_buf(fd, &arg, first) != 0) break;
 	if (verbose) print_tuple(&arg.tuple_parse);
+	if (arg.tuple.TupleCode == CISTPL_END)
+	    continue;
 	if (parse_tuple(&arg.tuple_parse.tuple, &arg.tuple_parse.parse) == 0)
 	    print_parse(&arg.tuple_parse);
 	else
 	    printf("%sparse error\n", indent);
 	if (verbose) putchar('\n');
-	if (arg.tuple.TupleCode == CISTPL_END)
-	    break;
     }
 
     if (!verbose && (nfn > 0))
