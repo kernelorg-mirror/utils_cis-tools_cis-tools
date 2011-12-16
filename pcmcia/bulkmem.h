@@ -1,8 +1,6 @@
 /*
  * Definitions for bulk memory services
  *
- * bulkmem.h 1.13 2001/08/24 12:16:12
- *
  * The contents of this file are subject to the Mozilla Public License
  * Version 1.1 (the "License"); you may not use this file except in
  * compliance with the License. You may obtain a copy of the License
@@ -27,7 +25,6 @@
  * other provisions required by the GPL.  If you do not delete the
  * provisions above, a recipient may use your version of this file
  * under either the MPL or the GPL.
- * bulkmem.h 1.3 1995/05/27 04:49:49
  */
 
 #ifndef _LINUX_BULKMEM_H
@@ -185,11 +182,5 @@ enum mtd_helper {
     MTDRequestWindow, MTDModifyWindow, MTDReleaseWindow,
     MTDSetVpp, MTDRDYMask
 };
-
-#ifdef IN_CARD_SERVICES
-extern int MTDHelperEntry(int func, void *a1, void *a2);
-#else
-extern int MTDHelperEntry(int func, ...);
-#endif
 
 #endif /* _LINUX_BULKMEM_H */

@@ -50,54 +50,7 @@
 static int verbose = 0;
 static char indent[10] = "  ";
 
-/*====================================================================*/
-
-static int major = 0;
-
-static int lookup_dev(char *name)
-{
-    FILE *f;
-    int n;
-    char s[32], t[32];
-    
-    f = fopen("/proc/devices", "r");
-    if (f == NULL)
-	return -1;
-    while (fgets(s, 32, f) != NULL) {
-	if (sscanf(s, "%d %s", &n, t) == 2)
-	    if (strcmp(name, t) == 0)
-		break;
-    }
-    fclose(f);
-    if (strcmp(name, t) == 0)
-	return n;
-    else
-	return -1;
-}
-
-/*====================================================================*/
-
-static int open_sock(int sock)
-{
-    static char *paths[] = {
-	"/var/lib/pcmcia", "/var/run", "/dev", "/tmp", NULL
-    };
-    int fd;
-    char **p, fn[64];
-    dev_t dev = (major<<8) + sock;
-
-    for (p = paths; *p; p++) {
-	sprintf(fn, "%s/dc%d", *p, getpid());
-	if (mknod(fn, (S_IFCHR|S_IREAD|S_IWRITE), dev) == 0) {
-	    fd = open(fn, O_RDONLY);
-	    unlink(fn);
-	    if (fd >= 0)
-		return fd;
-	    if (errno == ENODEV) break;
-	}
-    }
-    return -1;
-} /* open_sock */
+extern int parse_tuple(tuple_t *tup, cisparse_t *parse);
 
 /*====================================================================*/
 
@@ -985,40 +938,18 @@ static int get_tuple_buf(int fd, ds_ioctl_arg_t *arg, int first)
     return 0;
 }
 
-static int get_tuple(int fd, ds_ioctl_arg_t *arg, int first)
-{
-    int cmd = (first) ? DS_GET_FIRST_TUPLE : DS_GET_NEXT_TUPLE;
-    if (ioctl(fd, cmd, arg) != 0) {
-	if (errno == ENODEV)
-	    printf("%sno card\n", indent);
-	else if (errno != ENODATA)
-	    printf("%sget tuple: %s\n", indent, strerror(errno));
-	return -1;
-    }
-    if (ioctl(fd, DS_GET_TUPLE_DATA, arg) != 0) {
-	printf("%sget tuple data: %s\n", indent, strerror(errno));
-	return -1;
-    }
-    return 0;
-}
-
 /*====================================================================*/
-
-#define MAX_SOCKS 8
 
 int main(int argc, char *argv[])
 {
-    int i, fd, pfd = -1;
+    int fd;
     ds_ioctl_arg_t arg;
     int optch, errflg, first;
-    int force = 0;
     char *infile = NULL;
 
     errflg = 0;
     while ((optch = getopt(argc, argv, "fvi:")) != -1) {
 	switch (optch) {
-	case 'f':
-	    force = 1; break;
 	case 'v':
 	    verbose = 1; break;
 	case 'i':
@@ -1027,76 +958,39 @@ int main(int argc, char *argv[])
 	    errflg = 1; break;
 	}
     }
-    if (errflg || (optind < argc)) {
-	fprintf(stderr, "usage: %s [-v] [-f] [-i infile]\n", argv[0]);
+    if (errflg || !infile || (optind < argc)) {
+	fprintf(stderr, "usage: %s [-v] -i infile\n", argv[0]);
 	exit(EXIT_FAILURE);
     }
     
-    major = lookup_dev("pcmcia");
-    if (major < 0) {
-	fprintf(stderr, "no pcmcia driver in /proc/devices\n");
-	exit(EXIT_FAILURE);
-    }
-    
-    for (i = 0; (i < MAX_SOCKS) && !(i && infile); i++) {
-	nfn = cur = 0;
-	if (infile) {
-	    indent[0] = '\0';
-	    fd = open(infile, O_RDONLY);
-	    if (fd < 0) {
-		perror("open()");
-		return -1;
-	    }
-	    pfd = open_sock(0);
-	} else {
-	    strcpy(indent, "  ");
-	    fd = pfd = open_sock(i);
-	}
-	if (pfd < 0)
-	    break;
-	if (!verbose && (i > 0)) putchar('\n');
-	if (!infile) printf("Socket %d:\n", i);
-	
-	if (!force && !infile) {
-	    if (ioctl(fd, DS_VALIDATE_CIS, &arg) != 0) {
-		printf("%svalidate CIS: %s\n", indent, strerror(errno));
-		continue;
-	    }
-	    if (arg.cisinfo.Chains == 0) {
-		printf("%sno CIS present\n", indent);
-		continue;
-	    }
-	}
-	
-	arg.tuple.TupleDataMax = sizeof(arg.tuple_parse.data);
-	arg.tuple.Attributes = TUPLE_RETURN_LINK | TUPLE_RETURN_COMMON;
-	arg.tuple.DesiredTuple = RETURN_FIRST_TUPLE;
-	arg.tuple.TupleOffset = 0;
-
-	for (first = 1; ; first = 0) {
-	    if (infile) {
-		if (get_tuple_buf(fd, &arg, first) != 0) break;
-	    } else {
-		if (get_tuple(fd, &arg, first) != 0) break;
-	    }
-	    if (verbose) print_tuple(&arg.tuple_parse);
-	    if (ioctl(pfd, DS_PARSE_TUPLE, &arg) == 0)
-		print_parse(&arg.tuple_parse);
-	    else if (errno != ENOSYS)
-		printf("%sparse error: %s\n", indent,
-		       strerror(errno));
-	    if (verbose) putchar('\n');
-	    if (arg.tuple.TupleCode == CISTPL_END)
-		break;
-	}
-	
-	if (!verbose && (nfn > 0))
-	    printf("%s}\n", indent+2);
-    }
-    if ((i == 0) && (pfd < 0)) {
+    nfn = cur = 0;
+    indent[0] = '\0';
+    fd = open(infile, O_RDONLY);
+    if (fd < 0) {
 	perror("open()");
 	return -1;
     }
-    
+
+    arg.tuple.TupleDataMax = sizeof(arg.tuple_parse.data);
+    arg.tuple.Attributes = TUPLE_RETURN_LINK | TUPLE_RETURN_COMMON;
+    arg.tuple.DesiredTuple = RETURN_FIRST_TUPLE;
+    arg.tuple.TupleOffset = 0;
+    arg.tuple.TupleData = arg.tuple_parse.data;
+
+    for (first = 1; ; first = 0) {
+	if (get_tuple_buf(fd, &arg, first) != 0) break;
+	if (verbose) print_tuple(&arg.tuple_parse);
+	if (parse_tuple(&arg.tuple_parse.tuple, &arg.tuple_parse.parse) == 0)
+	    print_parse(&arg.tuple_parse);
+	else
+	    printf("%sparse error\n", indent);
+	if (verbose) putchar('\n');
+	if (arg.tuple.TupleCode == CISTPL_END)
+	    break;
+    }
+
+    if (!verbose && (nfn > 0))
+	printf("%s}\n", indent+2);
+
     return 0;
 }

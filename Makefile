@@ -7,7 +7,7 @@ TOOLS = dump_cis pack_cis
 
 all:	$(SRCS) $(HDRS) $(TOOLS)
 
-dump_cis: dump_cis.o
+dump_cis: dump_cis.o cistpl.o
 
 yacc_cis.o: yacc_cis.c
 	$(CC) -MD $(CFLAGS) $(CPPFLAGS) -c $<
