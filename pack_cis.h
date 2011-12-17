@@ -33,6 +33,6 @@ typedef struct tuple_info_t {
 } tuple_info_t;
 
 extern tuple_info_t *cis_root, *mfc[8];
-extern int nf;
+extern u_int nf;
 
 void parse_cis(FILE *f);

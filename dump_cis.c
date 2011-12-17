@@ -116,7 +116,7 @@ static void print_size(u_int size)
 
 static void print_unit(u_int v, char *unit, char tag)
 {
-    int n;
+    u_int n;
     for (n = 0; (v % 1000) == 0; n++) v /= 1000;
     printf("%u", v);
     if (n < strlen(unit)) putchar(unit[n]);
@@ -930,7 +930,8 @@ static int get_tuple_buf(int fd, ds_ioctl_arg_t *arg, int first)
 	arg->tuple.TupleLink = arg->tuple.CISOffset = 0;
     }
     ofs = arg->tuple.CISOffset + arg->tuple.TupleLink;
-    if (ofs >= nb) return -1;
+    if (nb < 0 || ofs >= (u_int)nb)
+	return -1;
     arg->tuple.TupleCode = buf[ofs++];
     arg->tuple.TupleDataLen = arg->tuple.TupleLink = buf[ofs++];
     arg->tuple.CISOffset = ofs;

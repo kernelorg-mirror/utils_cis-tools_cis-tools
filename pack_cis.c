@@ -52,7 +52,7 @@
 #include "pack_cis.h"
 
 tuple_info_t *cis_root = NULL, *mfc[8] = { NULL };
-int nf = 0;
+u_int nf = 0;
 
 /*======================================================================
 
