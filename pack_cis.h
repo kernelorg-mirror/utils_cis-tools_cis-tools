@@ -36,3 +36,5 @@ extern tuple_info_t *cis_root, *mfc[8];
 extern u_int nf;
 
 void parse_cis(FILE *f);
+int yyparse(void);
+int yylex(void);
