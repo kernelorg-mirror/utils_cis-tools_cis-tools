@@ -393,6 +393,7 @@ static tuple_info_t *new_tuple(u_char type, cisparse_t *parse)
     t->type = type;
     t->parse = parse;
     t->next = NULL;
+    return t;
 }
 
 void yyerror(const char *msg, ...)
