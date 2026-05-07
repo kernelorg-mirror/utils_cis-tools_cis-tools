@@ -472,6 +472,10 @@ int main(int argc, char *argv[])
 	f = stdin;
     parse_cis(f);
     fclose(f);
+    if (!cis_root) {
+	fprintf(stderr, "input file defines no tuples\n");
+	return 1;
+    }
     n = pack_cis(cis_root, buf);
     if (out) {
 	f = fopen(out, "w");
