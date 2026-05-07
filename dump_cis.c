@@ -43,7 +43,17 @@
 #include <pcmcia/cs_types.h>
 #include <pcmcia/cs.h>
 #include <pcmcia/cistpl.h>
-#include <pcmcia/ds.h>
+
+typedef struct tuple_parse_t {
+    tuple_t		tuple;
+    cisdata_t		data[255];
+    cisparse_t		parse;
+} tuple_parse_t;
+
+typedef union ds_ioctl_arg_t {
+    tuple_t		tuple;
+    tuple_parse_t	tuple_parse;
+} ds_ioctl_arg_t;
 
 static int verbose = 0;
 static char indent[10] = "  ";
