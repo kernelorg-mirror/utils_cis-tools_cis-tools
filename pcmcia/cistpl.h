@@ -28,6 +28,10 @@
 #ifndef _LINUX_CISTPL_H
 #define _LINUX_CISTPL_H
 
+#include <sys/types.h>
+
+typedef u_char cisdata_t;
+
 #define CISTPL_NULL		0x00
 #define CISTPL_DEVICE		0x01
 #define CISTPL_LONGLINK_CB	0x02
@@ -440,6 +444,17 @@ typedef struct cistpl_io_t {
     } win[CISTPL_IO_MAX_WIN];
 } cistpl_io_t;
 
+/* Bits in IRQInfo1 field */
+#define IRQ_MASK		0x0f
+#define IRQ_NMI_ID		0x01
+#define IRQ_IOCK_ID		0x02
+#define IRQ_BERR_ID		0x04
+#define IRQ_VEND_ID		0x08
+#define IRQ_INFO2_VALID		0x10
+#define IRQ_LEVEL_ID		0x20
+#define IRQ_PULSE_ID		0x40
+#define IRQ_SHARE_ID		0x80
+
 typedef struct cistpl_irq_t {
     u_int	IRQInfo1;
     u_int	IRQInfo2;
@@ -598,5 +613,10 @@ typedef struct cisdump_t {
     u_int	Length;
     cisdata_t	Data[CISTPL_MAX_CIS_SIZE];
 } cisdump_t;
+
+/* Return codes */
+#define CS_SUCCESS		0x00
+#define CS_UNSUPPORTED_FUNCTION	0x15
+#define CS_BAD_TUPLE		0x40
 
 #endif /* LINUX_CISTPL_H */

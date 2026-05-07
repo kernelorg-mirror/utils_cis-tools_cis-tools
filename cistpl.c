@@ -35,8 +35,6 @@
 #define le16_to_cpu __le16_to_cpu
 #define le32_to_cpu __le32_to_cpu
 
-#include <pcmcia/cs_types.h>
-#include <pcmcia/cs.h>
 #include <pcmcia/cistpl.h>
 
 static const u_char mantissa[] = {

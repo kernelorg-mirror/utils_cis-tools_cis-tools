@@ -36,7 +36,6 @@
 #include <syslog.h>
 #define src 1
 
-#include <pcmcia/cs_types.h>
 #include <pcmcia/cistpl.h>
 
 #include "pack_cis.h"

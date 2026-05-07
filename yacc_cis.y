@@ -33,8 +33,6 @@
 #include <stdarg.h>
 #include <math.h>
 
-#include <pcmcia/cs_types.h>
-#include <pcmcia/cs.h>
 #include <pcmcia/cistpl.h>
 
 #include "pack_cis.h"
