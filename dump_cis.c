@@ -50,11 +50,6 @@ typedef struct tuple_parse_t {
     cisparse_t		parse;
 } tuple_parse_t;
 
-typedef union ds_ioctl_arg_t {
-    tuple_t		tuple;
-    tuple_parse_t	tuple_parse;
-} ds_ioctl_arg_t;
-
 static int verbose = 0;
 static char indent[10] = "  ";
 
@@ -956,7 +951,7 @@ static void print_parse(tuple_parse_t *tup)
 
 /*====================================================================*/
 
-static int get_tuple_buf(int fd, ds_ioctl_arg_t *arg, int first)
+static int get_tuple_buf(int fd, tuple_parse_t *tup, int first)
 {
     u_int ofs;
     static int nb = 0;
@@ -964,15 +959,15 @@ static int get_tuple_buf(int fd, ds_ioctl_arg_t *arg, int first)
     
     if (first) {
 	nb = read(fd, buf, sizeof(buf));
-	arg->tuple.TupleLink = arg->tuple.CISOffset = 0;
+	tup->tuple.TupleLink = tup->tuple.CISOffset = 0;
     }
-    ofs = arg->tuple.CISOffset + arg->tuple.TupleLink;
+    ofs = tup->tuple.CISOffset + tup->tuple.TupleLink;
     if (nb < 0 || ofs >= (u_int)nb)
 	return -1;
-    arg->tuple.TupleCode = buf[ofs++];
-    arg->tuple.TupleDataLen = arg->tuple.TupleLink = buf[ofs++];
-    arg->tuple.CISOffset = ofs;
-    memcpy(arg->tuple_parse.data, buf+ofs, arg->tuple.TupleLink);
+    tup->tuple.TupleCode = buf[ofs++];
+    tup->tuple.TupleDataLen = tup->tuple.TupleLink = buf[ofs++];
+    tup->tuple.CISOffset = ofs;
+    memcpy(tup->data, buf+ofs, tup->tuple.TupleLink);
     return 0;
 }
 
@@ -981,7 +976,7 @@ static int get_tuple_buf(int fd, ds_ioctl_arg_t *arg, int first)
 int main(int argc, char *argv[])
 {
     int fd;
-    ds_ioctl_arg_t arg;
+    tuple_parse_t tup;
     int optch, errflg, first;
     char *infile = NULL;
 
@@ -1009,21 +1004,21 @@ int main(int argc, char *argv[])
 	return -1;
     }
 
-    arg.tuple.TupleDataMax = sizeof(arg.tuple_parse.data);
-    arg.tuple.Attributes = TUPLE_RETURN_LINK | TUPLE_RETURN_COMMON;
-    arg.tuple.DesiredTuple = RETURN_FIRST_TUPLE;
-    arg.tuple.TupleOffset = 0;
-    arg.tuple.TupleData = arg.tuple_parse.data;
+    tup.tuple.TupleDataMax = sizeof(tup.data);
+    tup.tuple.Attributes = TUPLE_RETURN_LINK | TUPLE_RETURN_COMMON;
+    tup.tuple.DesiredTuple = RETURN_FIRST_TUPLE;
+    tup.tuple.TupleOffset = 0;
+    tup.tuple.TupleData = tup.data;
 
     for (first = 1; ; first = 0) {
-	if (get_tuple_buf(fd, &arg, first) != 0)
+	if (get_tuple_buf(fd, &tup, first) != 0)
 	    break;
 	if (verbose)
-	    print_tuple(&arg.tuple_parse);
-	if (arg.tuple.TupleCode == CISTPL_END)
+	    print_tuple(&tup);
+	if (tup.tuple.TupleCode == CISTPL_END)
 	    continue;
-	if (parse_tuple(&arg.tuple_parse.tuple, &arg.tuple_parse.parse) == 0)
-	    print_parse(&arg.tuple_parse);
+	if (parse_tuple(&tup.tuple, &tup.parse) == 0)
+	    print_parse(&tup);
 	else
 	    printf("%sparse error\n", indent);
 	if (verbose)
