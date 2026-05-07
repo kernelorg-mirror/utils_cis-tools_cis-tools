@@ -6,6 +6,8 @@ SRCS  = dump_cis.c pack_cis.c
 HDRS  = pack_cis.h
 TOOLS = dump_cis pack_cis
 
+PREFIX ?= /usr
+
 all:	$(SRCS) $(HDRS) $(TOOLS)
 
 dump_cis: dump_cis.o cistpl.o
