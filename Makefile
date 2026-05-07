@@ -31,8 +31,8 @@ clean:
 	rm -f $(TOOLS) lex_cis.c yacc_cis.c yacc_cis.h
 
 install: $(TOOLS)
-	@mkdir -p $(PREFIX)/sbin
-	cp -f dump_cis pack_cis $(PREFIX)/sbin
+	@mkdir -p $(DESTDIR)$(PREFIX)/sbin
+	cp -f dump_cis pack_cis $(DESTDIR)$(PREFIX)/sbin
 
 %.c %.h : %.y
 	$(YACC) $(YFLAGS) $<
