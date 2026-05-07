@@ -459,14 +459,14 @@ int main(int argc, char *argv[])
     if (errflg || (optind < argc-1)) {
 	fprintf(stderr, "usage: %s [-o outfile] [infile]\n",
 		argv[0]);
-	exit(EXIT_FAILURE);
+	return 2;
     }
     if (optind < argc) {
 	f = fopen(argv[optind], "r");
 	if (!f) {
 	    fprintf(stderr, "could not open '%s': %s\n", argv[optind],
 		    strerror(errno));
-	    return -1;
+	    return 1;
 	}
     } else
 	f = stdin;
@@ -478,7 +478,7 @@ int main(int argc, char *argv[])
 	if (!f) {
 	    fprintf(stderr, "could not open '%s': %s\n", out,
 		    strerror(errno));
-	    return -1;
+	    return 1;
 	}
     } else
 	f = stdout;

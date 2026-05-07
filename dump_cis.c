@@ -989,7 +989,7 @@ int main(int argc, char *argv[])
     }
     if (errflg || !infile || (optind < argc)) {
 	fprintf(stderr, "usage: %s [-v] -i infile\n", argv[0]);
-	exit(EXIT_FAILURE);
+	return 2;
     }
     
     nfn = cur = 0;
@@ -997,7 +997,7 @@ int main(int argc, char *argv[])
     fd = open(infile, O_RDONLY);
     if (fd < 0) {
 	perror("open()");
-	return -1;
+	return 1;
     }
 
     tup.tuple.TupleDataMax = sizeof(tup.data);
