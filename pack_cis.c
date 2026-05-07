@@ -66,7 +66,8 @@ static int pack_power(cistpl_power_t *pwr, u_char *b)
 {
     u_int tmp, i;
     u_char m, e, x, *c = b;
-    *c = pwr->present; c++;
+    *c = pwr->present;
+    c++;
     for (i = 0; i < 7; i++) {
 	if (!(pwr->present & (1<<i)))
 	    continue;
@@ -95,7 +96,8 @@ static int pack_power(cistpl_power_t *pwr, u_char *b)
 		    break;
 	    x = (u_char)(tmp - 10*(u_int)x);
 	}
-	*c = (m<<3) | e | (x ? 0x80 : 0); c++;
+	*c = (m<<3) | e | (x ? 0x80 : 0);
+	c++;
 	if (x) {
 	    *c = x;
 	    c++;
@@ -112,7 +114,8 @@ static int pack_io(cistpl_io_t *p, u_char *b)
     if ((p->nwin == 1) && (p->win[0].base == 0)) {
 	for (i = 1, j = 0; i < p->win[0].len; i *= 2, j++)
 	    ;
-	*c |= j; c++;
+	*c |= j;
+	c++;
     } else {
 	for (i = ma = ml = 0; i < p->nwin; i++) {
 	    ma |= p->win[i].base;
@@ -120,18 +123,22 @@ static int pack_io(cistpl_io_t *p, u_char *b)
 	}
 	ma = (ma > 0xffff) ? 3 : ((ma > 0xff) ? 2 : 1);
 	ml = (ml > 0xffff) ? 3 : ((ml > 0xff) ? 2 : 1);
-	*c |= 0x80 | (p->flags & CISTPL_IO_LINES_MASK); c++;
-	*c = (p->nwin-1) | (ma<<4) | (ml<<6); c++;
+	*c |= 0x80 | (p->flags & CISTPL_IO_LINES_MASK);
+	c++;
+	*c = (p->nwin-1) | (ma<<4) | (ml<<6);
+	c++;
 	if (ma == 3)
 	    ma++;
 	if (ml == 3)
 	    ml++;
 	for (i = 0; i < p->nwin; i++) {
 	    for (j = 0; j < ma; j++) {
-		*c = (p->win[i].base >> (8*j)) & 0xff; c++;
+		*c = (p->win[i].base >> (8*j)) & 0xff;
+		c++;
 	    }
 	    for (j = 0; j < ml; j++) {
-		*c = ((p->win[i].len-1) >> (8*j)) & 0xff; c++;
+		*c = ((p->win[i].len-1) >> (8*j)) & 0xff;
+		c++;
 	    }
 	}
     }
@@ -147,20 +154,25 @@ static int pack_mem(cistpl_mem_t *p, u_char *b)
 	ml |= p->win[i].len;
 	ha |= p->win[i].host_addr;
     }
-    ma = (ma|ha) >> 8; ml >>= 8;
+    ma = (ma|ha) >> 8;
+    ml >>= 8;
     ma = (ma > 0xffff) ? 3 : ((ma > 0xff) ? 2 : 1);
     ml = (ml > 0xffff) ? 3 : ((ml > 0xff) ? 2 : 1);
-    *c = (p->nwin-1) | (ma<<5) | (ml<<3) | (ha ? 0x80 : 0); c++;
+    *c = (p->nwin-1) | (ma<<5) | (ml<<3) | (ha ? 0x80 : 0);
+    c++;
     for (i = 0; i < p->nwin; i++) {
 	for (j = 1; j <= ml; j++) {
-	    *c = (p->win[i].len >> (8*j)) & 0xff; c++;
+	    *c = (p->win[i].len >> (8*j)) & 0xff;
+	    c++;
 	}
 	for (j = 1; j <= ma; j++) {
-	    *c = (p->win[i].card_addr >> (8*j)) & 0xff; c++;
+	    *c = (p->win[i].card_addr >> (8*j)) & 0xff;
+	    c++;
 	}
 	if (ha)
 	    for (j = 1; j <= ma; j++) {
-		*c = (p->win[i].host_addr >> (8*j)) & 0xff; c++;
+		*c = (p->win[i].host_addr >> (8*j)) & 0xff;
+		c++;
 	    }
     }
     return c-b;
@@ -191,11 +203,14 @@ static void pack_cftable(cistpl_cftable_entry_t *p, u_char *b)
     b[4] = 0;
     c = b+5;
     if (p->vcc.present) {
-	b[4]++; c += pack_power(&p->vcc, c);
+	b[4]++;
+	c += pack_power(&p->vcc, c);
 	if (p->vpp1.present) {
-	    b[4]++; c += pack_power(&p->vpp1, c);
+	    b[4]++;
+	    c += pack_power(&p->vpp1, c);
 	    if (p->vpp2.present) {
-		b[4]++; c += pack_power(&p->vpp2, c);
+		b[4]++;
+		c += pack_power(&p->vpp2, c);
 	    }
 	}
     }
@@ -234,13 +249,15 @@ static int pack_speed(u_int speed, u_char *b)
     case 150:	*c |= 3; c++; break;
     case 100:	*c |= 4; c++; break;
     default:
-	*c |= 7; c++;
+	*c |= 7;
+	c++;
 	for (e = 1; speed > 80; e++)
 	    speed /= 10;
 	for (m = 0; m < 15; m++)
 	    if (mantissa[m] >= speed)
 		break;
-	*c = ((m+1)<<3) | e; c++;
+	*c = ((m+1)<<3) | e;
+	c++;
     }
     return c-b;
 }
@@ -255,9 +272,11 @@ static void pack_device(cistpl_device_t *d, u_char *b)
 	sz = d->dev[i].size/512;
 	for (e = 0; sz > 32; e++)
 	    sz /= 4;
-	*c = (e & 7) | ((sz-1) << 3); c++;
+	*c = (e & 7) | ((sz-1) << 3);
+	c++;
     }
-    *c = 0xff; c++;
+    *c = 0xff;
+    c++;
     b[1] = c-b-2;
 }
 
@@ -282,7 +301,10 @@ static int pack_tuple(tuple_info_t *t, u_char *b)
 	    pack_device(&p->device, b);
 	} else {
 	    /* Fake null device tuple */
-	    b[1] = 3; b[2] = 0; b[3] = 0; b[4] = 0xff;
+	    b[1] = 3;
+	    b[2] = 0;
+	    b[3] = 0;
+	    b[4] = 0xff;
 	}
 	break;
     case CISTPL_MANFID:
@@ -331,14 +353,18 @@ static int pack_tuple(tuple_info_t *t, u_char *b)
 	    *c = 0;
 	    c++;
 	}
-	*c = 0xff; c++;
+	*c = 0xff;
+	c++;
 	b[1] = c-b-2;
 	break;
     case CISTPL_CFTABLE_ENTRY:
 	pack_cftable(&p->cftable_entry, b);
 	break;
     case CISTPL_LINKTARGET:
-	b[1] = 3; b[2] = 'C'; b[3] = 'I'; b[4] = 'S';
+	b[1] = 3;
+	b[2] = 'C';
+	b[3] = 'I';
+	b[4] = 'S';
 	break;
     case CISTPL_NO_LINK:
     case CISTPL_END:

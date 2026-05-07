@@ -147,12 +147,15 @@ static int parse_longlink_mfc(tuple_t *tuple,
     
     p = (u_char *)tuple->TupleData;
     
-    link->nfn = *p; p++;
+    link->nfn = *p;
+    p++;
     if (tuple->TupleDataLen <= link->nfn*5)
 	return CS_BAD_TUPLE;
     for (i = 0; i < link->nfn; i++) {
-	link->fn[i].space = *p; p++;
-	link->fn[i].addr = le32_to_cpu(*(u_int *)p); p += 4;
+	link->fn[i].space = *p;
+	p++;
+	link->fn[i].addr = le32_to_cpu(*(u_int *)p);
+	p += 4;
     }
     return CS_SUCCESS;
 }
@@ -166,7 +169,8 @@ static int parse_strings(u_char *p, u_char *q, int max,
 
     if (p == q)
 	return CS_BAD_TUPLE;
-    ns = 0; j = 0;
+    ns = 0;
+    j = 0;
     for (i = 0; i < max; i++) {
 	if (*p == 0xff)
 	    break;
@@ -199,8 +203,10 @@ static int parse_vers_1(tuple_t *tuple, cistpl_vers_1_t *vers_1)
     p = (u_char *)tuple->TupleData;
     q = p + tuple->TupleDataLen;
     
-    vers_1->major = *p; p++;
-    vers_1->minor = *p; p++;
+    vers_1->major = *p;
+    p++;
+    vers_1->minor = *p;
+    p++;
     if (p >= q)
 	return CS_BAD_TUPLE;
 
@@ -482,7 +488,8 @@ static u_char *parse_irq(u_char *p, u_char *q, cistpl_irq_t *irq)
 {
     if (p == q)
 	return NULL;
-    irq->IRQInfo1 = *p; p++;
+    irq->IRQInfo1 = *p;
+    p++;
     if (irq->IRQInfo1 & IRQ_INFO2_VALID) {
 	if (p+2 > q)
 	    return NULL;
@@ -523,7 +530,8 @@ static int parse_cftable_entry(tuple_t *tuple,
     /* Process optional features */
     if (++p == q)
 	return CS_BAD_TUPLE;
-    features = *p; p++;
+    features = *p;
+    p++;
 
     /* Power options */
     if ((features & 3) > 0) {
@@ -661,7 +669,8 @@ static int parse_cftable_entry_cb(tuple_t *tuple,
     /* Process optional features */
     if (++p == q)
 	return CS_BAD_TUPLE;
-    features = *p; p++;
+    features = *p;
+    p++;
 
     /* Power options */
     if ((features & 3) > 0) {
@@ -687,7 +696,8 @@ static int parse_cftable_entry_cb(tuple_t *tuple,
     if (features & 0x08) {
 	if (p == q)
 	    return CS_BAD_TUPLE;
-	entry->io = *p; p++;
+	entry->io = *p;
+	p++;
     } else
 	entry->io = 0;
     
@@ -702,7 +712,8 @@ static int parse_cftable_entry_cb(tuple_t *tuple,
     if (features & 0x20) {
 	if (p == q)
 	    return CS_BAD_TUPLE;
-	entry->mem = *p; p++;
+	entry->mem = *p;
+	p++;
     } else
 	entry->mem = 0;
 

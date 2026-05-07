@@ -183,19 +183,23 @@ static void print_power(char *tag, cistpl_power_t *power)
     i = 0;
     printf("%s  %s", indent, tag);
     if (power->present & (1<<CISTPL_POWER_VNOM)) {
-	printf(" Vnom "); i++;
+	printf(" Vnom ");
+	i++;
 	print_volt(power->param[CISTPL_POWER_VNOM]);
     }
     if (power->present & (1<<CISTPL_POWER_VMIN)) {
-	printf(" Vmin "); i++;
+	printf(" Vmin ");
+	i++;
 	print_volt(power->param[CISTPL_POWER_VMIN]);
     }
     if (power->present & (1<<CISTPL_POWER_VMAX)) {
- 	printf(" Vmax "); i++;
+	printf(" Vmax ");
+	i++;
 	print_volt(power->param[CISTPL_POWER_VMAX]);
     }
     if (power->present & (1<<CISTPL_POWER_ISTATIC)) {
-	printf(" Istatic "); i++;
+	printf(" Istatic ");
+	i++;
 	print_current(power->param[CISTPL_POWER_ISTATIC]);
     }
     if (power->present & (1<<CISTPL_POWER_IAVG)) {
