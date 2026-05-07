@@ -94,7 +94,8 @@ chain:	  /* nothing */
 			$$ = $1;
 		    } else {
 			tuple_info_t *tail = $1;
-			while (tail->next != NULL) tail = tail->next;
+			while (tail->next != NULL)
+			    tail = tail->next;
 			tail->next = $2;
 			$$ = $1;
 		    }

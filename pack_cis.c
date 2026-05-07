@@ -75,20 +75,31 @@ static int pack_power(cistpl_power_t *pwr, u_char *b)
 	    tmp /= 10;
 	x = m = 0;
 	if (tmp < 100) {
-	    if (tmp < 10) { tmp *= 10; e--; }
+	    if (tmp < 10) {
+		tmp *= 10;
+		e--;
+	    }
 	    for (m = 0; m < 16; m++)
-		if (mantissa[m] == tmp) break;
-	    if (m == 16) { tmp *= 10; e--; }
+		if (mantissa[m] == tmp)
+		    break;
+	    if (m == 16) {
+		tmp *= 10;
+		e--;
+	    }
 	}
 	if (tmp >= 100) {
 	    e++;
 	    x = (tmp/10) - ((tmp/10) % 10);
 	    for (m = 0; m < 16; m++)
-		if (mantissa[m] == x) break;
+		if (mantissa[m] == x)
+		    break;
 	    x = (u_char)(tmp - 10*(u_int)x);
 	}
 	*c = (m<<3) | e | (x ? 0x80 : 0); c++;
-	if (x) { *c = x; c++; }
+	if (x) {
+	    *c = x;
+	    c++;
+	}
     }
     return c-b;
 }
@@ -99,7 +110,8 @@ static int pack_io(cistpl_io_t *p, u_char *b)
     u_int i, j, ml, ma;
     *c = p->flags & (CISTPL_IO_8BIT|CISTPL_IO_16BIT);
     if ((p->nwin == 1) && (p->win[0].base == 0)) {
-	for (i = 1, j = 0; i < p->win[0].len; i *= 2, j++) ;
+	for (i = 1, j = 0; i < p->win[0].len; i *= 2, j++)
+	    ;
 	*c |= j; c++;
     } else {
 	for (i = ma = ml = 0; i < p->nwin; i++) {
@@ -110,7 +122,10 @@ static int pack_io(cistpl_io_t *p, u_char *b)
 	ml = (ml > 0xffff) ? 3 : ((ml > 0xff) ? 2 : 1);
 	*c |= 0x80 | (p->flags & CISTPL_IO_LINES_MASK); c++;
 	*c = (p->nwin-1) | (ma<<4) | (ml<<6); c++;
-	if (ma == 3) ma++; if (ml == 3) ml++;
+	if (ma == 3)
+	    ma++;
+	if (ml == 3)
+	    ml++;
 	for (i = 0; i < p->nwin; i++) {
 	    for (j = 0; j < ma; j++) {
 		*c = (p->win[i].base >> (8*j)) & 0xff; c++;
@@ -223,7 +238,8 @@ static int pack_speed(u_int speed, u_char *b)
 	for (e = 1; speed > 80; e++)
 	    speed /= 10;
 	for (m = 0; m < 15; m++)
-	    if (mantissa[m] >= speed) break;
+	    if (mantissa[m] >= speed)
+		break;
 	*c = ((m+1)<<3) | e; c++;
     }
     return c-b;
@@ -311,7 +327,10 @@ static int pack_tuple(tuple_info_t *t, u_char *b)
 	    strcpy((char *)c, p->version_1.str+p->version_1.ofs[i]);
 	    c += strlen((char *)c) + 1;
 	}
-	for (; i < 4; i++) { *c = 0; c++; }
+	for (; i < 4; i++) {
+	    *c = 0;
+	    c++;
+	}
 	*c = 0xff; c++;
 	b[1] = c-b-2;
 	break;
@@ -437,7 +456,8 @@ int main(int argc, char *argv[])
 		    strerror(errno));
 	    return -1;
 	}
-    } else f = stdout;
+    } else
+	f = stdout;
     fwrite(buf, n, 1, f);
     fclose(f);
     

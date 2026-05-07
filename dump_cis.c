@@ -59,11 +59,14 @@ static void print_tuple(tuple_parse_t *tup)
 	   indent, tup->tuple.CISOffset, tup->tuple.TupleCode,
 	   tup->tuple.TupleLink);
     for (i = 0; i < tup->tuple.TupleDataLen; i++) {
-	if ((i % 16) == 0) printf("%s  ", indent);
+	if ((i % 16) == 0)
+	    printf("%s  ", indent);
 	printf("%2.2x ", (u_char)tup->data[i]);
-	if ((i % 16) == 15) putchar('\n');
+	if ((i % 16) == 15)
+	    putchar('\n');
     }
-    if ((i % 16) != 0) putchar('\n');
+    if ((i % 16) != 0)
+	putchar('\n');
 }
 
 /*====================================================================*/
@@ -115,9 +118,11 @@ static void print_size(u_int size)
 static void print_unit(u_int v, char *unit, char tag)
 {
     u_int n;
-    for (n = 0; (v % 1000) == 0; n++) v /= 1000;
+    for (n = 0; (v % 1000) == 0; n++)
+	v /= 1000;
     printf("%u", v);
-    if (n < strlen(unit)) putchar(unit[n]);
+    if (n < strlen(unit))
+	putchar(unit[n]);
     putchar(tag);
 }
 
@@ -173,7 +178,8 @@ static void print_power(char *tag, cistpl_power_t *power)
 {
     int i, n;
     for (i = n = 0; i < 8; i++)
-	if (power->present & (1<<i)) n++;
+	if (power->present & (1<<i))
+	    n++;
     i = 0;
     printf("%s  %s", indent, tag);
     if (power->present & (1<<CISTPL_POWER_VNOM)) {
@@ -193,22 +199,26 @@ static void print_power(char *tag, cistpl_power_t *power)
 	print_current(power->param[CISTPL_POWER_ISTATIC]);
     }
     if (power->present & (1<<CISTPL_POWER_IAVG)) {
-	if (++i == 5) printf("\n%s   ", indent);
+	if (++i == 5)
+	    printf("\n%s   ", indent);
 	printf(" Iavg ");
 	print_current(power->param[CISTPL_POWER_IAVG]);
     }
     if (power->present & (1<<CISTPL_POWER_IPEAK)) {
-	if (++i == 5) printf("\n%s ", indent);
+	if (++i == 5)
+	    printf("\n%s ", indent);
 	printf(" Ipeak ");
 	print_current(power->param[CISTPL_POWER_IPEAK]);
     }
     if (power->present & (1<<CISTPL_POWER_IDOWN)) {
-	if (++i == 5) printf("\n%s ", indent);
+	if (++i == 5)
+	    printf("\n%s ", indent);
 	printf(" Idown ");
 	print_current(power->param[CISTPL_POWER_IDOWN]);
     }
     if (power->flags & CISTPL_POWER_HIGHZ_OK) {
-	if (++i == 5) printf("\n%s ", indent);
+	if (++i == 5)
+	    printf("\n%s ", indent);
 	printf(" [highz OK]");
     }
     if (power->flags & CISTPL_POWER_HIGHZ_REQ) {
@@ -274,14 +284,18 @@ static void print_cftable_entry(cistpl_cftable_entry_t *entry)
 	cistpl_io_t *io = &entry->io;
 	printf("%s  io", indent);
 	for (i = 0; i < io->nwin; i++) {
-	    if (i) putchar(',');
+	    if (i)
+		putchar(',');
 	    printf(" 0x%4.4x-0x%4.4x", io->win[i].base,
 		   io->win[i].base+io->win[i].len-1);
 	}
 	printf(" [lines=%d]", io->flags & CISTPL_IO_LINES_MASK);
-	if (io->flags & CISTPL_IO_8BIT) printf(" [8bit]");
-	if (io->flags & CISTPL_IO_16BIT) printf(" [16bit]");
-	if (io->flags & CISTPL_IO_RANGE) printf(" [range]");
+	if (io->flags & CISTPL_IO_8BIT)
+	    printf(" [8bit]");
+	if (io->flags & CISTPL_IO_16BIT)
+	    printf(" [16bit]");
+	if (io->flags & CISTPL_IO_RANGE)
+	    printf(" [range]");
 	putchar('\n');
     }
 
@@ -291,9 +305,12 @@ static void print_cftable_entry(cistpl_cftable_entry_t *entry)
 	    printf("mask 0x%04x", entry->irq.IRQInfo2);
 	else
 	    printf("%u", entry->irq.IRQInfo1 & IRQ_MASK);
-	if (entry->irq.IRQInfo1 & IRQ_LEVEL_ID) printf(" [level]");
-	if (entry->irq.IRQInfo1 & IRQ_PULSE_ID) printf(" [pulse]");
-	if (entry->irq.IRQInfo1 & IRQ_SHARE_ID) printf(" [shared]");
+	if (entry->irq.IRQInfo1 & IRQ_LEVEL_ID)
+	    printf(" [level]");
+	if (entry->irq.IRQInfo1 & IRQ_PULSE_ID)
+	    printf(" [pulse]");
+	if (entry->irq.IRQInfo1 & IRQ_SHARE_ID)
+	    printf(" [shared]");
 	putchar('\n');
     }
 
@@ -301,7 +318,8 @@ static void print_cftable_entry(cistpl_cftable_entry_t *entry)
 	cistpl_mem_t *mem = &entry->mem;
 	printf("%s  memory", indent);
 	for (i = 0; i < mem->nwin; i++) {
-	    if (i) putchar(',');
+	    if (i)
+		putchar(',');
 	    printf(" 0x%4.4x-0x%4.4x @ 0x%4.4x", mem->win[i].card_addr,
 		   mem->win[i].card_addr + mem->win[i].len-1,
 		   mem->win[i].host_addr);
@@ -356,7 +374,8 @@ static void print_cftable_entry_cb(cistpl_cftable_entry_cb_t *entry)
     if (entry->io) {
 	printf("%s  io_base", indent);
 	for (i = 0; i < 8; i++)
-	    if (entry->io & (1<<i)) printf(" %d", i);
+	    if (entry->io & (1<<i))
+		printf(" %d", i);
 	putchar('\n');
     }
 
@@ -366,16 +385,20 @@ static void print_cftable_entry_cb(cistpl_cftable_entry_cb_t *entry)
 	    printf("mask 0x%4.4x", entry->irq.IRQInfo2);
 	else
 	    printf("%u", entry->irq.IRQInfo1 & IRQ_MASK);
-	if (entry->irq.IRQInfo1 & IRQ_LEVEL_ID) printf(" [level]");
-	if (entry->irq.IRQInfo1 & IRQ_PULSE_ID) printf(" [pulse]");
-	if (entry->irq.IRQInfo1 & IRQ_SHARE_ID) printf(" [shared]");
+	if (entry->irq.IRQInfo1 & IRQ_LEVEL_ID)
+	    printf(" [level]");
+	if (entry->irq.IRQInfo1 & IRQ_PULSE_ID)
+	    printf(" [pulse]");
+	if (entry->irq.IRQInfo1 & IRQ_SHARE_ID)
+	    printf(" [shared]");
 	putchar('\n');
     }
 
     if (entry->mem) {
 	printf("%s  mem_base", indent);
 	for (i = 0; i < 8; i++)
-	    if (entry->mem & (1<<i)) printf(" %d", i);
+	    if (entry->mem & (1<<i))
+		printf(" %d", i);
 	putchar('\n');
     }
 
@@ -390,7 +413,8 @@ static void print_jedec(cistpl_jedec_t *j)
 {
     int i;
     for (i = 0; i < j->nid; i++) {
-	if (i != 0) putchar(',');
+	if (i != 0)
+	    putchar(',');
 	printf(" 0x%02x 0x%02x", j->id[i].mfr, j->id[i].info);
     }
     putchar('\n');
@@ -826,7 +850,8 @@ static void print_parse(tuple_parse_t *tup)
 	if (verbose)
 	    printf("%slink_target\n", indent);
 	else {
-	    if (cur++) printf("%s}, {\n", indent+2);
+	    if (cur++)
+		printf("%s}, {\n", indent+2);
 	}
 	break;
     case CISTPL_VERS_1:
@@ -977,15 +1002,18 @@ int main(int argc, char *argv[])
     arg.tuple.TupleData = arg.tuple_parse.data;
 
     for (first = 1; ; first = 0) {
-	if (get_tuple_buf(fd, &arg, first) != 0) break;
-	if (verbose) print_tuple(&arg.tuple_parse);
+	if (get_tuple_buf(fd, &arg, first) != 0)
+	    break;
+	if (verbose)
+	    print_tuple(&arg.tuple_parse);
 	if (arg.tuple.TupleCode == CISTPL_END)
 	    continue;
 	if (parse_tuple(&arg.tuple_parse.tuple, &arg.tuple_parse.parse) == 0)
 	    print_parse(&arg.tuple_parse);
 	else
 	    printf("%sparse error\n", indent);
-	if (verbose) putchar('\n');
+	if (verbose)
+	    putchar('\n');
     }
 
     if (!verbose && (nfn > 0))
