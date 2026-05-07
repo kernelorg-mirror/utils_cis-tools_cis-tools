@@ -614,6 +614,8 @@ typedef struct cisdump_t {
     cisdata_t	Data[CISTPL_MAX_CIS_SIZE];
 } cisdump_t;
 
+extern int parse_tuple(tuple_t *tup, cisparse_t *parse);
+
 /* Return codes */
 #define CS_SUCCESS		0x00
 #define CS_UNSUPPORTED_FUNCTION	0x15

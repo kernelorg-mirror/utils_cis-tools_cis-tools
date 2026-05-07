@@ -51,8 +51,6 @@ typedef struct tuple_parse_t {
 static int verbose = 0;
 static char indent[10] = "  ";
 
-extern int parse_tuple(tuple_t *tup, cisparse_t *parse);
-
 /*====================================================================*/
 
 static void print_tuple(tuple_parse_t *tup)
