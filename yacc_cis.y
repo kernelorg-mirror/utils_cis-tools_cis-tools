@@ -49,11 +49,10 @@ static tuple_info_t *new_tuple(u_char type, cisparse_t *parse);
 
 %}
 
-%token STRING NUMBER FLOAT VOLTAGE CURRENT SIZE
 %token VERS_1 MANFID FUNCID CONFIG CFTABLE MFC CHECKSUM
 %token POST ROM BASE LAST_INDEX CJEDEC AJEDEC
 %token DEV_INFO ATTR_DEV_INFO NO_INFO
-%token TIME TIMING WAIT READY RESERVED
+%token TIMING WAIT READY RESERVED
 %token VNOM VMIN VMAX ISTATIC IAVG IPEAK IDOWN
 %token VCC VPP1 VPP2 IO MEM
 %token DEFAULT BVD WP RDYBSY MWAIT AUDIO READONLY PWRDOWN
@@ -69,9 +68,9 @@ static tuple_info_t *new_tuple(u_char type, cisparse_t *parse);
     tuple_info_t *tuple;
 }
 
-%type <str> STRING
-%type <num> NUMBER SIZE VOLTAGE CURRENT TIME
-%type <flt> FLOAT
+%token <str> STRING
+%token <num> NUMBER SIZE VOLTAGE CURRENT TIME
+%token <flt> FLOAT
 %type <pwr> pwr pwrlist
 %type <parse> vers_1 manfid funcid config cftab io mem irq timing
 %type <parse> dev_info attr_dev_info checksum cjedec ajedec
